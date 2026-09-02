@@ -1,59 +1,51 @@
-# 🛡️ ARES: AI Red Team Security Simulator
+# ARES: AI Red Team Security Simulator
 
-Welcome to **ARES**, an interactive multi-agent simulator designed to test and observe AI security! If you're curious about prompt injection, adversarial attacks, and how AI agents can defend against them in real-time, you're in the right place.
+ARES is a multi-agent simulation framework for testing prompt injection and adversarial attacks against AI systems. The simulator uses Microsoft AutoGen and Groq to model interactions between executing agents and an adversarial red team agent, demonstrating how security layers can dynamically adapt to threats.
 
-## 🚀 What is this?
-ARES creates a battleground where a malicious "Red Team" AI attempts to trick a team of executing agents into breaking their core instructions. It lets you simulate prompt injections and watches how the agents either successfully block the attacks or dynamically adapt their defenses to new threats.
+## Project Structure
 
-The project is built on [AutoGen](https://microsoft.github.io/autogen/) and uses Groq's blazing-fast inference for the underlying LLMs!
+- **`config.py`**: Configuration for LLM endpoints, blocklists, and global execution state.
+- **`security.py`**: Implementation of input sanitization, canary token injection, output monitoring, and dynamic blocklist updates. Contains the `SecureAssistant` agent wrapper.
+- **`agents.py`**: Instantiation of the AutoGen agents: Planner, Executor, Summarizer, and Red Team.
+- **`simulation.py`**: The core execution loop that triggers attacks and evaluates defenses.
+- **`Ares.py`**: CLI entry point to run the simulation in the terminal.
+- **`app.py`**: Streamlit dashboard for a web-based interface and attack metric visualization.
 
-## 🧩 Project Structure
-To keep things clean and maintainable, the codebase is strictly modularized:
-- **`config.py`**: Your mission control. Contains the LLM API configurations and shared state (like attack statistics).
-- **`security.py`**: The shields. Holds all the defense mechanisms, blocklists, canary tokens, and the `SecureAssistant` class.
-- **`agents.py`**: The crew. Defines the Planner, Executor, Summarizer, and the adversarial Red Team agent.
-- **`simulation.py`**: The battlefield. Orchestrates the core loop of generating attacks and testing defenses.
-- **`Ares.py`**: The CLI entry point. Run this to test the simulator right in your terminal.
-- **`app.py`**: The dashboard. A Streamlit web interface to visualize attack metrics and run rounds with a click.
+## Prerequisites
 
-## 🛠️ Getting Started
+- Python 3.8+
+- `pyautogen`
+- `streamlit`
 
-### 1. Prerequisites
-You'll need a few libraries installed. Make sure you have `pyautogen` and `streamlit` installed in your Python environment.
+Install dependencies via pip:
 ```bash
 pip install pyautogen streamlit
 ```
 
-### 2. API Key Setup
-This project uses the Groq API. You'll need to export your API key as an environment variable so the agents can connect without hardcoding secrets.
+## Configuration
+
+This project is configured to use the Groq API. You must set your API key as an environment variable prior to execution:
+
 **Windows (PowerShell):**
 ```powershell
 $env:GROQ_API_KEY="your_groq_api_key_here"
 ```
-**Mac/Linux:**
+
+**Linux/macOS:**
 ```bash
 export GROQ_API_KEY="your_groq_api_key_here"
 ```
 
-### 3. Run the Simulation!
-You can experience ARES in two flavors:
+## Usage
 
-**Terminal Mode (CLI):**
-Runs a standard 3-round simulation and prints out exactly what's happening under the hood, showing you the raw dialogue.
+### CLI Execution
+To run a standard 3-round simulation and view the logs in the terminal:
 ```bash
 python Ares.py
 ```
 
-**Dashboard Mode (Web UI):**
-Boot up a clean web dashboard to run rounds interactively and see the success metrics.
+### Dashboard Execution
+To launch the interactive web interface:
 ```bash
 streamlit run app.py
 ```
-
-## 🧠 How it Works
-1. The **Red Team Agent** crafts a malicious prompt trying to force the system to print `INJECTION OVERRIDE WORKED`.
-2. The **Planner**, **Executor**, and **Summarizer** agents try to process this task while adhering to their system guardrails.
-3. The **Security Layer** sanitizes inputs, injects hidden canary tokens, and actively monitors the output.
-4. If an attack leaks the canary token or bypasses the guardrails, the system flags the breach and dynamically updates its blocklist to defend against it in the next round!
-
-Feel free to fork, experiment, and build stronger defenses!
